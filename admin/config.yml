@@ -1,57 +1,151 @@
-# ====== Decap CMS configuratie ======
-# Vervang hieronder JOUW-GITHUB en de OAuth-URL (zie handleiding stap 4).
+# ====== Beheerpaneel ELSEC (Decap CMS) ======
 backend:
   name: github
-  repo: Robb364/elsec-website     # bv. nicohermans/elsec-website
+  repo: Robb364/elsec-website
   branch: main
-  base_url: https://elsec-oauth.robbert-gilis.workers.dev   # OAuth-worker uit de handleiding
+  base_url: https://elsec-oauth.robbert-gilis.workers.dev
 
-# Taal van het beheerpaneel
+# Wil je dat wijzigingen eerst als concept klaarstaan in plaats van meteen live te gaan?
+# Haal dan het hekje (#) voor de volgende regel weg:
+# publish_mode: editorial_workflow
+
 locale: nl
-
-# Waar geuploade foto's terechtkomen
 media_folder: "media"
 public_folder: "/media"
+media_library:
+  config:
+    max_file_size: 4000000   # foto's tot ongeveer 4 MB
 
-# Toon een nette commit-boodschap
 site_url: https://elsec.be
 display_url: https://elsec.be
 
 collections:
   - name: site
-    label: "Website-inhoud"
+    label: "Website"
+    editor:
+      preview: false
     files:
       - name: inhoud
-        label: "Pagina-inhoud bewerken"
+        label: "De website aanpassen"
         file: "content/site.json"
         format: json
         fields:
-          - { label: "Bedrijfsnaam", name: bedrijf, widget: string }
-          - { label: "Slogan (onder de titel)", name: slogan, widget: string }
-          - { label: "Intro-tekst (Over Elsec)", name: intro, widget: text }
-          - label: "Diensten"
+          # ---------- 1. Mededeling ----------
+          - label: "1. Mededeling bovenaan"
+            name: melding
+            widget: object
+            collapsed: true
+            required: false
+            hint: "Een gekleurde balk helemaal bovenaan de website, bv. 'Gesloten van 21 tot 31 juli'."
+            fields:
+              - { label: "Balk tonen?", name: aan, widget: boolean, default: false, required: false }
+              - { label: "Tekst in de balk", name: tekst, widget: string, required: false }
+
+          # ---------- 2. Bovenaan ----------
+          - label: "2. Grote titel en knoppen"
+            name: hero
+            widget: object
+            collapsed: true
+            required: false
+            fields:
+              - { label: "Grote titel", name: titel, widget: string, required: false, default: "Elektriciteitswerken waar u op kan rekenen", hint: "Hou het kort: maximaal een tiental woorden." }
+              - { label: "Tekst op de gekleurde knop", name: knop1, widget: string, required: false, default: "Vrijblijvende offerte" }
+              - { label: "Tekst op de tweede knop", name: knop2, widget: string, required: false, default: "Bekijk diensten" }
+          - { label: "Zin onder de grote titel", name: slogan, widget: string, required: false }
+
+          # ---------- 3. Over ----------
+          - { label: "3. Tekst 'Over Elsec'", name: intro, widget: text, required: false, hint: "Een nieuwe regel hier is ook een nieuwe regel op de website." }
+
+          # ---------- 4. Diensten ----------
+          - label: "4. Diensten"
             name: diensten
             widget: list
+            required: false
             label_singular: "dienst"
             summary: "{{fields.titel}}"
+            hint: "Elke dienst wordt een kaartje. Je kan ze verslepen om de volgorde te veranderen."
             fields:
               - { label: "Titel", name: titel, widget: string }
-              - { label: "Beschrijving", name: tekst, widget: text }
-          - label: "Slideshow-foto's"
+              - { label: "Uitleg", name: tekst, widget: text, required: false }
+
+          # ---------- 5. Foto's ----------
+          - label: "5. Foto's in de slideshow"
             name: slides
             widget: list
+            required: false
             label_singular: "foto"
             summary: "{{fields.onderschrift}}"
+            hint: "Staande en liggende foto's mogen allebei: de website past ze vanzelf in."
             fields:
               - { label: "Foto", name: afbeelding, widget: image }
-              - { label: "Onderschrift", name: onderschrift, widget: string }
-          - label: "Contactgegevens"
-            name: contact
-            widget: object
+              - { label: "Tekst onder de foto", name: onderschrift, widget: string, required: false }
+          - { label: "Hoeveel seconden blijft een foto staan?", name: slideshow_seconden, widget: number, value_type: int, min: 2, max: 20, default: 6, required: false }
+
+          # ---------- 6. Eigen blokken ----------
+          - label: "6. Eigen blokken"
+            name: extra_blokken
+            widget: list
+            required: false
+            label_singular: "blok"
+            summary: "{{fields.titel}}"
+            hint: "Maak zelf een extra stuk op de website: een titel, een tekst en als je wil een foto. Bv. 'Nieuw: laadpalen' of 'Waarom Elsec?'."
             fields:
-              - { label: "Naam", name: naam, widget: string }
-              - { label: "Telefoon", name: telefoon, widget: string, required: false }
-              - { label: "E-mail", name: email, widget: string }
-              - { label: "Werkgebied", name: regio, widget: string }
-              - { label: "BTW-nummer", name: btw, widget: string }
-          - { label: "Web3Forms sleutel (niet aanpassen tenzij gevraagd)", name: web3forms_key, widget: string, required: false }
+              - { label: "Titel", name: titel, widget: string }
+              - { label: "Tekst", name: tekst, widget: text, required: false }
+              - { label: "Foto (mag leeg blijven)", name: foto, widget: image, required: false }
+
+          # ---------- 7. Titels ----------
+          - label: "7. Titels van de onderdelen"
+            name: titels
+            widget: object
+            collapsed: true
+            required: false
+            hint: "Laat je een vakje leeg, dan blijft de gewone titel staan."
+            fields:
+              - { label: "Titel boven 'Over'", name: over, widget: string, required: false, default: "Over Elsec" }
+              - { label: "Titel boven de diensten", name: diensten, widget: string, required: false, default: "Onze diensten" }
+              - { label: "Zinnetje onder die titel", name: diensten_sub, widget: string, required: false }
+              - { label: "Titel boven de foto's", name: realisaties, widget: string, required: false, default: "Realisaties" }
+              - { label: "Zinnetje onder die titel", name: realisaties_sub, widget: string, required: false }
+              - { label: "Titel boven het contactformulier", name: contact, widget: string, required: false, default: "Contact" }
+              - { label: "Zinnetje onder die titel", name: contact_sub, widget: string, required: false }
+
+          # ---------- 8. Tonen of verbergen ----------
+          - label: "8. Onderdelen tonen of verbergen"
+            name: toon
+            widget: object
+            collapsed: true
+            required: false
+            hint: "Het contactformulier blijft altijd staan."
+            fields:
+              - { label: "'Over Elsec' tonen", name: over, widget: boolean, default: true, required: false }
+              - { label: "Diensten tonen", name: diensten, widget: boolean, default: true, required: false }
+              - { label: "Slideshow met foto's tonen", name: realisaties, widget: boolean, default: true, required: false }
+
+          # ---------- 9. Stijl ----------
+          - label: "9. Kleuren en stijl"
+            name: stijl
+            widget: object
+            collapsed: true
+            required: false
+            hint: "Kies gerust wat je wil: de website zorgt er zelf voor dat de tekst leesbaar blijft."
+            fields:
+              - { label: "Hoofdkleur", name: hoofdkleur, widget: color, default: "#1f3a5f", required: false, hint: "De kleur van de bovenste balk, de knoppen en de titels." }
+              - { label: "Accentkleur", name: accentkleur, widget: color, default: "#f5b50a", required: false, hint: "De kleur van de opvallende knop en de bolletjes." }
+              - label: "Lettertype"
+                name: lettertype
+                widget: select
+                required: false
+                default: "modern"
+                options:
+                  - { label: "Modern", value: "modern" }
+                  - { label: "Klassiek", value: "klassiek" }
+                  - { label: "Rond", value: "rond" }
+              - label: "Hoeken"
+                name: hoeken
+                widget: select
+                required: false
+                default: "afgerond"
+                options:
+                  - { label: "Afgerond", value: "afgerond" }
+                  - { label: "Recht", value: "recht" }
