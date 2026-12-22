@@ -12,9 +12,6 @@ backend:
 locale: nl
 media_folder: "media"
 public_folder: "/media"
-media_library:
-  config:
-    max_file_size: 4000000   # foto's tot ongeveer 4 MB
 
 site_url: https://elsec.be
 display_url: https://elsec.be
