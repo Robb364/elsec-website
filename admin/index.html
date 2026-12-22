@@ -1,12 +1,779 @@
 <!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Elsec — Beheer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ELSEC — Bouwer</title>
+<link rel="stylesheet" href="/site.css?v=3">
+<style>
+/* ===== Opmaak van de bouwer zelf (alles met bw-) ===== */
+body.bouwer{padding-top:58px}
+.bouwer .sitekop{top:58px}
+.bouwer .blok{scroll-margin-top:124px;padding-bottom:84px}
+.bw,.bw *{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-style:normal;letter-spacing:0;text-transform:none}
+#bw-balk{position:fixed;top:0;left:0;right:0;height:58px;z-index:1000;background:#111827;color:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#bw-balk .bw-merk{font-weight:800;font-size:1rem;white-space:nowrap;margin-right:6px}
+#bw-balk .bw-status{flex:1;min-width:0;font-size:.85rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;padding-right:6px}
+#bw-balk .bw-status.vuil{color:#fbbf24;font-weight:700}
+.bw-knop{background:#1f2937;color:#fff;border:1px solid #374151;border-radius:9px;padding:8px 11px;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;line-height:1}
+.bw-knop:hover{background:#374151}
+.bw-knop:disabled{opacity:.4;cursor:default}
+.bw-knop.aan{background:#2563eb;border-color:#2563eb}
+.bw-knop.groot{background:#16a34a;border-color:#16a34a;font-size:.95rem;padding:10px 16px}
+.bw-knop.groot:hover{background:#15803d}
+.bw-knop.groot:disabled{background:#374151;border-color:#374151}
+.bw-knop.licht{background:#fff;color:#111827;border-color:#d1d5db}
+.bw-knop.licht:hover{background:#f3f4f6}
+.bw-knop.rood{background:#dc2626;border-color:#dc2626}
+@media(max-width:980px){#bw-balk .bw-status{flex:1;visibility:hidden}#bw-balk .bw-merk,#bw-balk .bw-lang{display:none}#bw-balk{gap:5px;padding:0 8px}#bw-balk .bw-knop{padding:8px 9px}}
+
+/* Tekst die je kan aanklikken */
+.bouwer [data-veld]{outline:2px dashed transparent;outline-offset:4px;border-radius:4px;cursor:text;min-width:60px;transition:outline-color .12s}
+.bouwer span[data-veld],.bouwer a[data-veld]{display:inline-block;min-height:1em}
+.bouwer [data-veld]:hover{outline-color:rgba(59,130,246,.6)}
+.bouwer [data-veld]:focus{outline:2px solid #3b82f6;background:rgba(59,130,246,.10)}
+.bouwer [data-multi]{white-space:pre-wrap}
+.bouwer [data-veld]:empty::before{content:attr(data-ph);opacity:.5;font-style:italic;font-weight:400}
+.bouwer .btn{transform:none !important}
+
+/* Gereedschap per blok */
+.bw-gereedschap{position:absolute;top:10px;right:10px;z-index:30;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:calc(100% - 20px);background:#111827;border-radius:11px;padding:5px;opacity:.5;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.blok:hover > .bw-gereedschap,.bw-gereedschap:focus-within{opacity:1}
+.bw-gereedschap .bw-naam{color:#e5e7eb;font-size:.8rem;font-weight:700;padding:7px 8px;white-space:nowrap}
+.bw-gereedschap .bw-knop{padding:7px 9px;font-size:.8rem;border-color:transparent}
+.bw-greep{cursor:grab;color:#9ca3af;padding:7px 6px;font-size:.95rem;user-select:none}
+.bw-greep:active{cursor:grabbing}
+.blok.bw-doel-boven{box-shadow:inset 0 6px 0 #3b82f6}
+.blok.bw-doel-onder{box-shadow:inset 0 -6px 0 #3b82f6}
+
+/* Knop om een blok toe te voegen */
+.bw-tussen{position:absolute;left:0;right:0;bottom:10px;z-index:25;display:flex;justify-content:center;pointer-events:none}
+.bw-tussen button{pointer-events:auto;background:#2563eb;color:#fff;border:2px solid #fff;border-radius:999px;padding:7px 15px;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:.55;transition:opacity .12s}
+.bw-tussen button:hover,.blok:hover > .bw-tussen button{opacity:1}
+
+/* Foto's */
+.bw-fotoknoppen{position:absolute;left:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.galerij figure .bw-fotoknoppen{bottom:auto;top:10px}
+.bouwer .fotovak:empty{min-height:240px}
+.bouwer .fotovak{min-height:160px}
+.bw-item{position:absolute;top:-12px;right:-8px;z-index:6;display:none;gap:2px;background:#111827;border-radius:8px;padding:3px}
+[data-item]:hover > .bw-item,[data-item]:focus-within > .bw-item{display:flex}
+.bw-item button{background:none;border:none;color:#fff;cursor:pointer;font-size:.8rem;padding:4px 6px;border-radius:5px}
+.bw-item button:hover{background:#374151}
+.bw-item button:disabled{opacity:.3;cursor:default}
+.galerij figure > .bw-item{top:8px;right:8px}
+.bouwer .vinkjes li{padding-right:20px}
+.bw-erbij{border:2px dashed #94a3b8;background:rgba(255,255,255,.6);color:#334155;border-radius:var(--radius);padding:18px;font-weight:700;font-size:.95rem;cursor:pointer;min-height:70px}
+.bw-erbij:hover{border-color:#2563eb;color:#2563eb;background:#fff}
+li.bw-li{padding-left:0 !important;list-style:none}
+li.bw-li::before{display:none !important}
+li.bw-li .bw-erbij{min-height:0;padding:8px 14px;width:100%}
+.bw-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:stretch}
+.bw-duim{position:relative;width:108px;border-radius:8px;overflow:hidden;background:#111827;border:3px solid transparent;cursor:pointer}
+.bw-duim.actief{border-color:#2563eb}
+.bw-duim img{width:100%;height:68px;object-fit:cover;display:block}
+.bw-duim .bw-rij{display:flex;justify-content:space-between}
+.bw-duim .bw-rij button{flex:1;background:none;border:none;color:#fff;cursor:pointer;font-size:.75rem;padding:5px 0}
+.bw-duim .bw-rij button:hover{background:#374151}
+.bw-duim .bw-rij button:disabled{opacity:.3;cursor:default}
+.bw-strip .bw-erbij{width:108px;min-height:0;padding:8px;font-size:.8rem}
+.bw-slot{margin-top:10px;font-size:.85rem;font-weight:600;color:#64748b;text-align:center}
+
+/* Vensters */
+.bw-overlay{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.bw-venster{background:#fff;color:#111827;border-radius:16px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);line-height:1.5}
+.bw-venster h2{font-size:1.3rem;margin-bottom:8px}
+.bw-venster p{color:#475569;margin-bottom:14px;font-size:.95rem}
+.bw-venster .bw-onder{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.bw-venster input[type=text]{width:100%;padding:11px 12px;border:2px solid #cbd5e1;border-radius:10px;font-size:1rem}
+.bw-venster input[type=text]:focus{outline:none;border-color:#2563eb}
+.bw-palet{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.bw-palet button{text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:14px;cursor:pointer;color:#111827}
+.bw-palet button:hover{border-color:#2563eb;background:#eff6ff}
+.bw-palet .i{font-size:1.6rem;display:block}
+.bw-palet .n{font-weight:800;display:block;margin:4px 0 2px}
+.bw-palet .u{font-size:.8rem;color:#64748b;display:block;line-height:1.35}
+.bw-versie{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #e5e7eb;font-size:.9rem}
+.bw-versie small{display:block;color:#64748b}
+.bw-tips{padding-left:20px;color:#334155}
+.bw-tips li{margin-bottom:8px}
+.bw-draai{width:34px;height:34px;border:4px solid #e5e7eb;border-top-color:#2563eb;border-radius:50%;animation:bwdraai 1s linear infinite;margin:6px auto 14px}
+@keyframes bwdraai{to{transform:rotate(360deg)}}
+
+/* Stijlpaneel */
+#bw-stijl{position:fixed;top:58px;right:0;bottom:0;width:300px;max-width:100%;z-index:900;background:#fff;color:#111827;box-shadow:-6px 0 24px rgba(0,0,0,.18);padding:18px;overflow:auto;line-height:1.4}
+#bw-stijl h3{font-size:1rem;margin:16px 0 8px}
+#bw-stijl h3:first-child{margin-top:0}
+.bw-kleuren{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bw-kleuren button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer;padding:0}
+.bw-kleuren button.aan{box-shadow:0 0 0 3px #2563eb}
+.bw-kleuren input[type=color]{width:40px;height:36px;border:none;background:none;padding:0;cursor:pointer}
+.bw-keuze{display:flex;gap:8px;flex-wrap:wrap}
+.bw-keuze button{flex:1;background:#f8fafc;border:2px solid #e2e8f0;border-radius:10px;padding:10px 8px;cursor:pointer;font-size:.95rem;color:#111827}
+.bw-keuze button.aan{border-color:#2563eb;background:#eff6ff;font-weight:700}
+#bw-stijl label{display:flex;align-items:center;gap:8px;font-size:.95rem;margin-bottom:8px;cursor:pointer}
+#bw-stijl input[type=text]{width:100%;padding:9px 10px;border:2px solid #cbd5e1;border-radius:9px;font-size:.95rem}
+#bw-stijl small{color:#64748b;display:block;margin-top:6px}
+
+#bw-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:.92rem;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100% - 32px);text-align:center}
+.bw-welkom{max-width:460px;margin:80px auto;background:#fff;border-radius:18px;padding:32px;text-align:center;box-shadow:0 10px 40px rgba(20,40,70,.12);color:#111827;line-height:1.5}
+.bw-welkom h1{font-size:1.5rem;margin-bottom:8px}
+.bw-welkom p{color:#475569;margin-bottom:18px}
+.bw-welkom .bw-fout{color:#b91c1c;font-weight:600}
+
+/* Voorbeeld: alle gereedschap weg */
+.voorbeeld .bw-gereedschap,.voorbeeld .bw-tussen,.voorbeeld .bw-fotoknoppen,.voorbeeld .bw-item,.voorbeeld .bw-erbij,.voorbeeld .bw-strip,.voorbeeld .bw-slot,.voorbeeld li.bw-li{display:none !important}
+.voorbeeld [data-veld]{outline:none !important;pointer-events:none;background:none !important}
+.voorbeeld [data-veld]:empty{display:none}
+</style>
 </head>
-<body>
-  <!-- Decap CMS — beheerpaneel voor Nico -->
-  <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
+<body class="bouwer">
+<div id="bw-balk" class="bw" hidden></div>
+<div id="pagina"></div>
+<div id="bw-laag" class="bw"></div>
+
+<script src="/site.js?v=3"></script>
+<script>
+(function(){
+'use strict';
+
+/* ===== Instellingen ===== */
+var REPO  = 'Robb364/elsec-website';
+var TAK   = 'main';
+var OAUTH = 'https://elsec-oauth.robbert-gilis.workers.dev';
+var API   = 'https://api.github.com';
+var SITE  = 'https://elsec.be';
+/* ======================== */
+
+var E = window.ELSEC, h = E.h, voeg = E.voeg;
+var pagina = document.getElementById('pagina'), balk = document.getElementById('bw-balk'), laag = document.getElementById('bw-laag');
+var token = null, model = null, online = '', undo = [], redo = [], nieuweFotos = {}, sliderStand = {};
+var bezig = false, sleep = null, stijlOpen = false, bezigVeld = null, kladTimer = null, K = {};
+
+var opslag = {
+  get:function(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } },
+  set:function(k,v){ try{ window.localStorage.setItem(k,v); return true; }catch(e){ return false; } },
+  weg:function(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ---------- kleine bouwstenen ---------- */
+function knop(tekst, titel, klik, klas){
+  var b = h('button',{type:'button', class:'bw-knop'+(klas ? ' '+klas : ''), title:titel||null});
+  b.textContent = tekst;
+  if(klik) b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); klik(e); });
+  return b;
+}
+function toast(tekst){
+  var oud = document.getElementById('bw-toast'); if(oud) oud.remove();
+  var t = h('div',{id:'bw-toast', class:'bw', text:tekst}); document.body.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.remove(); }, 4500);
+}
+function venster(titel, inhoud, opt){
+  opt = opt || {};
+  var doos = h('div',{class:'bw-venster', role:'dialog'}), over = h('div',{class:'bw-overlay'}, doos);
+  if(titel) doos.appendChild(h('h2',{text:titel}));
+  if(typeof inhoud==='string') doos.appendChild(h('p',{text:inhoud})); else if(inhoud) doos.appendChild(inhoud);
+  var onder = h('div',{class:'bw-onder'}); doos.appendChild(onder);
+  function sluit(){ if(over.parentNode) over.remove(); document.removeEventListener('keydown', toets); }
+  function toets(e){ if(e.key==='Escape' && !opt.vast){ sluit(); if(opt.weg) opt.weg(); } }
+  if(!opt.vast){
+    over.addEventListener('mousedown', function(e){ if(e.target===over){ sluit(); if(opt.weg) opt.weg(); } });
+    document.addEventListener('keydown', toets);
+  }
+  laag.appendChild(over);
+  return {sluit:sluit, onder:onder, doos:doos};
+}
+function bevestig(titel, tekst, ja, klas){
+  return new Promise(function(res){
+    var v = venster(titel, tekst, {weg:function(){ res(false); }});
+    v.onder.appendChild(knop('Nee, toch niet', null, function(){ v.sluit(); res(false); }, 'licht'));
+    var j = knop(ja||'Ja', null, function(){ v.sluit(); res(true); }, klas||'aan'); v.onder.appendChild(j); j.focus();
+  });
+}
+function vraag(titel, uitleg, waarde, max){
+  return new Promise(function(res){
+    var inp = h('input',{type:'text', maxlength:String(max||40)}); inp.value = waarde||'';
+    var v = venster(titel, voeg(h('div'), h('p',{text:uitleg}), inp), {weg:function(){ res(null); }});
+    function ok(){ v.sluit(); res(inp.value.trim()); }
+    inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+    v.onder.appendChild(knop('Annuleren', null, function(){ v.sluit(); res(null); }, 'licht'));
+    v.onder.appendChild(knop('Oké', null, ok, 'aan'));
+    inp.focus(); inp.select();
+  });
+}
+function toonBezig(tekst){
+  var v = venster(null, voeg(h('div',{style:'text-align:center'}), h('div',{class:'bw-draai'}), h('p',{text:tekst})), {vast:true});
+  return v.sluit;
+}
+
+/* ---------- GitHub ---------- */
+function gh(pad, opt){
+  opt = opt || {};
+  var kop = { 'Authorization':'Bearer '+token, 'Accept':(opt.ruw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json') };
+  if(opt.body) kop['Content-Type'] = 'application/json';
+  return fetch(API+pad, { method:opt.method||'GET', headers:kop, body:(opt.body ? JSON.stringify(opt.body) : undefined), cache:'no-store' })
+    .then(function(r){
+      if(r.status===401){ afmelden('Je was afgemeld. Meld je opnieuw aan.'); var a = new Error('Je was afgemeld. Meld je opnieuw aan.'); a.afgemeld = true; throw a; }
+      if(!r.ok){ var f = new Error('GitHub gaf een fout (' + r.status + ').'); f.status = r.status; throw f; }
+      return opt.ruw ? r.text() : r.json();
+    });
+}
+
+/* ---------- aanmelden ---------- */
+function toonWelkom(fout){
+  balk.hidden = true; sluitStijl();
+  pagina.textContent = '';
+  var k = h('div',{class:'bw bw-welkom'});
+  voeg(k, h('h1',{text:'🔧 Bouwer van ELSEC'}), h('p',{text:'Hier pas je de website van ELSEC aan. Meld je eerst aan.'}));
+  if(fout) k.appendChild(h('p',{class:'bw-fout', text:fout}));
+  k.appendChild(knop('Aanmelden met GitHub', null, aanmelden, 'groot'));
+  pagina.appendChild(k);
+}
+function aanmelden(){
+  var w = window.open(OAUTH + '/auth', 'elsec-aanmelden', 'width=640,height=720');
+  if(!w){ toast('Je browser hield het aanmeldvenster tegen. Sta pop-ups toe voor deze pagina.'); return; }
+  function luister(e){
+    if(e.origin!==OAUTH || typeof e.data!=='string') return;
+    if(e.data==='authorizing:github'){ e.source.postMessage('authorizing:github', OAUTH); return; }
+    var m = /^authorization:github:(success|error):([\s\S]*)$/.exec(e.data);
+    if(!m) return;
+    window.removeEventListener('message', luister);
+    try{ w.close(); }catch(x){}
+    var t = null;
+    if(m[1]==='success'){ try{ t = JSON.parse(m[2]).token; }catch(x){} }
+    if(!t){ toonWelkom('Aanmelden is niet gelukt. Probeer het nog eens.'); return; }
+    token = t; opslag.set('elsec-token', t); start();
+  }
+  window.addEventListener('message', luister);
+}
+function afmelden(reden){
+  token = null; opslag.weg('elsec-token'); model = null;
+  toonWelkom(typeof reden==='string' ? reden : null);
+}
+
+/* ---------- starten ---------- */
+function start(){
+  pagina.textContent = '';
+  pagina.appendChild(voeg(h('div',{class:'bw bw-welkom'}), h('div',{class:'bw-draai'}), h('p',{text:'De website wordt geladen…'})));
+  gh('/repos/'+REPO)
+    .then(function(r){
+      if(!(r.permissions && r.permissions.push)) throw new Error('Met dit account mag je de website niet aanpassen.');
+      return gh('/repos/'+REPO+'/contents/content/site.json?ref='+TAK, {ruw:true});
+    })
+    .then(function(t){
+      var d; try{ d = JSON.parse(t); }catch(e){ d = {}; }
+      model = E.normaliseer(d); online = JSON.stringify(model); undo = []; redo = [];
+      var klad = null; try{ klad = JSON.parse(opslag.get('elsec-klad')||'null'); }catch(e){}
+      var hersteld = false;
+      if(klad && klad.basis===online && klad.model){
+        var km = E.normaliseer(klad.model);
+        if(JSON.stringify(km)!==online){ model = km; nieuweFotos = (klad.fotos && typeof klad.fotos==='object') ? klad.fotos : {}; hersteld = true; }
+      }
+      bouwBalk(); balk.hidden = false; teken();
+      if(hersteld) toast('Je kladversie van vorige keer staat er weer.');
+    })
+    .catch(function(e){ if(!e.afgemeld) toonWelkom(e.status===404 ? 'Met dit account mag je de website niet aanpassen.' : (e.message || 'Er ging iets mis bij het laden.')); });
+}
+
+/* ---------- wijzigen, ongedaan maken, klad ---------- */
+function vuil(){ return model && JSON.stringify(model)!==online; }
+function onthoud(momentopname){ undo.push(momentopname || JSON.stringify(model)); if(undo.length>60) undo.shift(); redo = []; }
+function wijzig(fn){ onthoud(); fn(); teken(); klad(); }
+function terug(){ if(!undo.length) return; redo.push(JSON.stringify(model)); model = JSON.parse(undo.pop()); teken(); klad(); }
+function opnieuw(){ if(!redo.length) return; undo.push(JSON.stringify(model)); model = JSON.parse(redo.pop()); teken(); klad(); }
+function klad(){
+  clearTimeout(kladTimer);
+  kladTimer = setTimeout(function(){
+    if(!model) return;
+    if(!vuil()){ opslag.weg('elsec-klad'); return; }
+    var fotos = {}; gebruikteFotos(model).forEach(function(p){ fotos[p] = nieuweFotos[p]; });
+    if(!opslag.set('elsec-klad', JSON.stringify({basis:online, model:model, fotos:fotos}))) opslag.weg('elsec-klad');
+  }, 800);
+}
+function gebruikteFotos(m){
+  var uit = [];
+  JSON.stringify(m, function(k,v){ if(typeof v==='string' && Object.prototype.hasOwnProperty.call(nieuweFotos, v) && uit.indexOf(v)<0) uit.push(v); return v; });
+  return uit;
+}
+function blokMetId(id){ return model.blokken.filter(function(b){ return b.id===id; })[0]; }
+function bron(s){ return nieuweFotos[s] || s; }
+
+/* ---------- bovenbalk ---------- */
+function bouwBalk(){
+  balk.textContent = '';
+  K.status = h('span',{class:'bw-status'});
+  K.terug = knop('↶', 'Laatste wijziging ongedaan maken', terug);
+  K.opnieuw = knop('↷', 'Toch weer doen', opnieuw);
+  /* pictogram blijft altijd staan, het woord erbij verdwijnt op smalle schermen */
+  function label(b, icoon, woord){ b.textContent = icoon; b.appendChild(h('span',{class:'bw-lang', text:' ' + woord})); return b; }
+  K.stijl = label(knop('', 'Kleuren, lettertype en mededeling', function(){ stijlOpen ? sluitStijl() : openStijl(); }), '🎨', 'Stijl');
+  K.voorbeeld = label(knop('', 'Bekijk de pagina zonder knoppen', function(){
+    var aan = document.body.classList.toggle('voorbeeld');
+    label(K.voorbeeld, aan ? '✏️' : '👁', aan ? 'Verder bouwen' : 'Voorbeeld'); K.voorbeeld.classList.toggle('aan', aan);
+    if(aan) sluitStijl();
+  }), '👁', 'Voorbeeld');
+  K.publiceer = knop('🚀 Zet online', 'Zet je wijzigingen op de echte website', publiceer, 'groot');
+  voeg(balk, h('span',{class:'bw-merk', text:'🔧 ELSEC bouwer'}), K.terug, K.opnieuw, K.stijl, K.voorbeeld,
+       label(knop('', 'Een vroegere versie terugzetten', toonVersies), '🕘', 'Versies'),
+       knop('❓', 'Hoe werkt het?', toonHulp), K.status, K.publiceer,
+       label(knop('', 'Afmelden', function(){
+         (vuil() ? bevestig('Afmelden?', 'Je wijzigingen staan nog niet online. Ze blijven als kladversie bewaard op deze computer.', 'Ja, afmelden') : Promise.resolve(true))
+           .then(function(ja){ if(ja) afmelden(); });
+       }), '🚪', 'Afmelden'));
+}
+function toestand(){
+  if(!K.status) return;
+  var v = vuil();
+  K.status.textContent = bezig ? 'Bezig…' : (v ? '● Je wijzigingen staan nog niet online' : '✓ Alles staat online');
+  K.status.classList.toggle('vuil', v && !bezig);
+  K.publiceer.disabled = !v || bezig;
+  K.terug.disabled = !undo.length; K.opnieuw.disabled = !redo.length;
+}
+
+/* ---------- de pagina tekenen ---------- */
+function teken(){
+  var y = window.scrollY;
+  bezigVeld = null;
+  E.bouwPagina(pagina, model, {bewerk:true, bron:bron});
+  versier();
+  window.scrollTo(0, y);
+  toestand();
+  if(stijlOpen) tekenStijl();
+}
+
+function versier(){
+  var laatste = model.blokken.length - 1;
+
+  Array.prototype.forEach.call(pagina.querySelectorAll('[data-veld]'), function(el){
+    try{ el.contentEditable = 'plaintext-only'; }catch(e){ el.contentEditable = 'true'; }
+    if(el.contentEditable!=='plaintext-only') el.contentEditable = 'true';
+    el.spellcheck = true;
+  });
+
+  Array.prototype.forEach.call(pagina.querySelectorAll('[data-blok]'), function(sec){
+    var i = +sec.getAttribute('data-blok'), b = model.blokken[i], T = E.TYPES[b.type], id = b.id;
+    var g = h('div',{class:'bw bw-gereedschap'});
+
+    if(!T.vast){
+      var greep = h('span',{class:'bw-greep', draggable:'true', title:'Vastpakken en verslepen', text:'⠿'});
+      greep.addEventListener('dragstart', function(e){
+        sleep = i; e.dataTransfer.effectAllowed = 'move';
+        try{ e.dataTransfer.setData('text/plain', 'blok'); e.dataTransfer.setDragImage(sec, 30, 30); }catch(x){}
+      });
+      greep.addEventListener('dragend', function(){ sleep = null; wisDoel(); });
+      g.appendChild(greep);
+    }
+    g.appendChild(h('span',{class:'bw-naam', text:T.icoon + ' ' + T.naam}));
+    if(!T.vast){
+      var op = knop('▲', 'Blok naar boven', function(){ verplaats(i, i-1); }); op.disabled = i<=1; g.appendChild(op);
+      var neer = knop('▼', 'Blok naar beneden', function(){ verplaats(i, i+2); }); neer.disabled = i>=laatste-1; g.appendChild(neer);
+    }
+    if(b.type==='hero'){
+      g.appendChild(knop(b.foto ? '🖼️ Andere foto' : '🖼️ Achtergrondfoto', 'Een foto als achtergrond', function(){ kiesFoto(id, 'foto'); }));
+      if(b.foto) g.appendChild(knop('🚫 Foto weg', 'Terug naar een gekleurde achtergrond', function(){ wijzig(function(){ blokMetId(id).foto = ''; }); }));
+    }
+    if(b.type==='tekstfoto') g.appendChild(knop('⇄', 'Foto links of rechts', function(){ wijzig(function(){ var x = blokMetId(id); x.kant = (x.kant==='links' ? 'rechts' : 'links'); }); }));
+    if(b.type==='slideshow') g.appendChild(knop('⏱ ' + b.seconden + ' s', 'Hoe lang blijft een foto staan?', function(){ kiesSeconden(id); }));
+    if(b.type!=='hero' && b.type!=='contact') g.appendChild(knop('🎨', 'Achtergrond van dit blok: wit, grijs of gekleurd', function(){
+      wijzig(function(){ var x = blokMetId(id), r = ['wit','grijs','kleur']; x.achtergrond = r[(r.indexOf(x.achtergrond)+1) % 3]; });
+    }));
+    if(b.type!=='hero') g.appendChild(knop(b.menu ? '☰ ' + b.menu : '☰ Niet in menu', 'Naam in het menu bovenaan', function(){
+      vraag('Naam in het menu', 'Welk woord komt bovenaan in het menu voor dit blok? Laat leeg om het niet in het menu te zetten.', blokMetId(id).menu, 24)
+        .then(function(w){ if(w!==null && w!==blokMetId(id).menu) wijzig(function(){ blokMetId(id).menu = w; }); });
+    }));
+    if(!T.vast){
+      g.appendChild(knop('⧉', 'Een kopie van dit blok maken', function(){
+        wijzig(function(){ var k = JSON.parse(JSON.stringify(blokMetId(id))); k.id = E.uid(); k.menu = ''; model.blokken.splice(i+1, 0, k); });
+      }));
+      g.appendChild(knop('🗑', 'Blok verwijderen', function(){
+        wijzig(function(){ model.blokken.splice(i, 1); });
+        toast('Blok verwijderd. Vergist? Klik bovenaan op ↶.');
+      }));
+    }
+    sec.appendChild(g);
+
+    if(i<laatste){
+      var plus = h('button',{type:'button', title:'Hier een nieuw blok toevoegen', text:'＋ Blok toevoegen'});
+      plus.addEventListener('click', function(e){ e.preventDefault(); kiesBlok(i+1); });
+      sec.appendChild(h('div',{class:'bw bw-tussen'}, plus));
+    }
+
+    sec.addEventListener('dragover', function(e){
+      if(sleep===null) return;
+      e.preventDefault(); wisDoel();
+      var r = sec.getBoundingClientRect();
+      sec.classList.add((e.clientY - r.top) > r.height/2 ? 'bw-doel-onder' : 'bw-doel-boven');
+    });
+    sec.addEventListener('drop', function(e){
+      if(sleep===null) return;
+      e.preventDefault();
+      var r = sec.getBoundingClientRect(), naar = (e.clientY - r.top) > r.height/2 ? i+1 : i, van = sleep;
+      sleep = null; wisDoel(); verplaats(van, naar);
+    });
+
+    /* Foto's kiezen of vervangen */
+    Array.prototype.forEach.call(sec.querySelectorAll('[data-foto]'), function(vak){
+      if(vak.classList.contains('hero-bg')) return;
+      var pad = vak.getAttribute('data-foto'), heeft = !!E.lees(b, pad);
+      var rij = h('div',{class:'bw bw-fotoknoppen'});
+      rij.appendChild(knop(heeft ? '📷 Andere foto' : '📷 Foto kiezen', null, function(){ kiesFoto(id, pad); }, 'licht'));
+      if(heeft && b.type==='tekstfoto') rij.appendChild(knop('🚫', 'Foto weghalen', function(){ wijzig(function(){ E.zet(blokMetId(id), pad, ''); }); }, 'licht'));
+      vak.appendChild(rij);
+    });
+
+    /* Lijsten: toevoegen, verplaatsen, verwijderen */
+    Array.prototype.forEach.call(sec.querySelectorAll('[data-lijst]'), function(lijst){
+      var naam = lijst.getAttribute('data-lijst'), alsFoto = (naam==='fotos');
+      var erbij = h('button',{type:'button', class:'bw bw-erbij', text:(alsFoto ? "＋ Foto's toevoegen" : (b.type==='lijst' ? '＋ Punt toevoegen' : '＋ Kaartje toevoegen'))});
+      erbij.addEventListener('click', function(e){
+        e.preventDefault();
+        if(alsFoto) fotosErbij(id);
+        else wijzig(function(){ blokMetId(id)[naam].push(T.lijsten[naam]()); });
+      });
+      lijst.appendChild(lijst.tagName==='UL' ? h('li',{class:'bw bw-li'}, erbij) : erbij);
+    });
+    Array.prototype.forEach.call(sec.querySelectorAll('[data-item]'), function(it){
+      if(it.classList.contains('slide')) return;
+      var d = it.getAttribute('data-item').split('.'), naam = d[0], n = +d[1], aantal = b[naam].length;
+      it.style.position = 'relative';
+      it.appendChild(itemKnoppen(id, naam, n, aantal, 'bw bw-item'));
+    });
+
+    /* Slideshow: strookje met alle foto's */
+    if(b.type==='slideshow'){
+      var slider = sec.querySelector('.slider'), strip = h('div',{class:'bw bw-strip'});
+      var stand = Math.min(sliderStand[id]||0, Math.max(0, b.fotos.length-1));
+      var markeer = function(){ var nu = +(slider.getAttribute('data-nu')||0); sliderStand[id] = nu;
+        Array.prototype.forEach.call(strip.querySelectorAll('.bw-duim'), function(d,x){ d.classList.toggle('actief', x===nu); }); };
+      b.fotos.forEach(function(f,n){
+        var duim = h('div',{class:'bw-duim', title:'Klik om deze foto te tonen'}, h('img',{src:bron(f.src), alt:''}));
+        duim.addEventListener('click', function(){ slider.__ga(n); markeer(); });
+        var rij = itemKnoppen(id, 'fotos', n, b.fotos.length, 'bw-rij');
+        var ander = h('button',{type:'button', title:'Andere foto', text:'📷'});
+        ander.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); kiesFoto(id, 'fotos.'+n+'.src'); });
+        rij.insertBefore(ander, rij.lastChild);
+        duim.appendChild(rij); strip.appendChild(duim);
+      });
+      var meer = h('button',{type:'button', class:'bw-erbij', text:"＋ Foto's toevoegen"});
+      meer.addEventListener('click', function(e){ e.preventDefault(); fotosErbij(id); });
+      strip.appendChild(meer);
+      (sec.querySelector('.dots') || slider).insertAdjacentElement('afterend', strip);
+      slider.__ga(stand); markeer();
+      slider.addEventListener('click', function(){ setTimeout(markeer, 0); });
+      var d2 = sec.querySelector('.dots'); if(d2) d2.addEventListener('click', function(){ setTimeout(markeer, 0); });
+    }
+
+    if(b.type==='contact'){
+      var form = sec.querySelector('form');
+      if(form) form.appendChild(h('p',{class:'bw bw-slot', text:'🔒 Het formulier en de gegevens hiernaast kan je niet veranderen.'}));
+    }
+  });
+}
+function itemKnoppen(id, naam, n, aantal, klas){
+  var rij = h('div',{class:klas});
+  function mk(t, titel, uit, fn){ var k = h('button',{type:'button', title:titel, text:t}); k.disabled = uit;
+    k.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); fn(); }); rij.appendChild(k); }
+  mk('◀', 'Naar voor', n===0, function(){ wijzig(function(){ var a = blokMetId(id)[naam]; a.splice(n-1, 0, a.splice(n,1)[0]); if(naam==='fotos') sliderStand[id] = n-1; }); });
+  mk('▶', 'Naar achter', n>=aantal-1, function(){ wijzig(function(){ var a = blokMetId(id)[naam]; a.splice(n+1, 0, a.splice(n,1)[0]); if(naam==='fotos') sliderStand[id] = n+1; }); });
+  mk('✖', 'Verwijderen', false, function(){ wijzig(function(){ blokMetId(id)[naam].splice(n,1); }); });
+  return rij;
+}
+function wisDoel(){ Array.prototype.forEach.call(pagina.querySelectorAll('.bw-doel-boven,.bw-doel-onder'), function(x){ x.classList.remove('bw-doel-boven','bw-doel-onder'); }); }
+/* naar = de plek (telling vóór het verplaatsen) waar het blok vóór komt te staan */
+function verplaats(van, naar){
+  var a = model.blokken;
+  if(van<1 || van>=a.length-1) return;
+  naar = Math.max(1, Math.min(naar, a.length-1));
+  if(naar>van) naar--;
+  if(naar===van) return;
+  var id = a[van].id;
+  wijzig(function(){ var x = model.blokken.splice(van,1)[0]; model.blokken.splice(naar,0,x); });
+  var el = document.getElementById(id); if(el) el.scrollIntoView({block:'center'});
+}
+
+/* ---------- typen in de pagina ---------- */
+function veldVan(e){ return (e.target && e.target.closest) ? e.target.closest('[data-veld]') : null; }
+function blokVan(el){ var s = el.closest('[data-blok]'); return s ? model.blokken[+s.getAttribute('data-blok')] : null; }
+function waardeVan(el){
+  var w = (el.innerText || '').replace(/\r/g,'').replace(/\u00a0/g,' ');
+  if(!el.hasAttribute('data-multi')) w = w.replace(/\n+/g,' ');
+  return w.replace(/\n{3,}/g,'\n\n');
+}
+pagina.addEventListener('input', function(e){
+  var el = veldVan(e); if(!el || !model) return;
+  var b = blokVan(el); if(!b) return;
+  var w = waardeVan(el);
+  if(w.trim()===''){ w = ''; if(el.childNodes.length) el.textContent = ''; }
+  if(bezigVeld!==el){ onthoud(); bezigVeld = el; }     // één stap terug per tekstvak, genomen vóór de eerste letter
+  E.zet(b, el.getAttribute('data-veld'), w);
+  toestand(); klad();
+});
+pagina.addEventListener('focusout', function(e){
+  var el = veldVan(e); if(!el || !model) return;
+  var b = blokVan(el); if(!b) return;
+  var pad = el.getAttribute('data-veld'), w = String(E.lees(b, pad)||'').trim();
+  E.zet(b, pad, w);
+  if(el.textContent!==w) el.textContent = w;
+  bezigVeld = null; toestand();
+});
+pagina.addEventListener('keydown', function(e){
+  var el = veldVan(e); if(!el) return;
+  if(e.key==='Escape'){ el.blur(); return; }
+  if(e.key==='Enter' && !el.hasAttribute('data-multi')){ e.preventDefault(); el.blur(); }
+});
+pagina.addEventListener('paste', function(e){
+  var el = veldVan(e); if(!el) return;
+  e.preventDefault();
+  var t = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\r/g,'');
+  if(!el.hasAttribute('data-multi')) t = t.replace(/\s+/g,' ');
+  document.execCommand('insertText', false, t);
+});
+pagina.addEventListener('drop', function(e){ if(veldVan(e)) e.preventDefault(); });
+pagina.addEventListener('click', function(e){
+  var a = (e.target.closest && !e.target.closest('.bw')) ? e.target.closest('a') : null;
+  if(a && !a.closest('.sitekop')) e.preventDefault();     // knoppen op de pagina doen niets in de bouwer; het menu bovenaan werkt wel
+}, true);
+/* een bestand dat per ongeluk op de pagina valt mag de bouwer niet wegnavigeren */
+document.addEventListener('dragover', function(e){ if(sleep===null) e.preventDefault(); });
+document.addEventListener('drop', function(e){ if(sleep===null) e.preventDefault(); });
+pagina.addEventListener('submit', function(e){ e.preventDefault(); }, true);
+document.addEventListener('keydown', function(e){
+  if(!model || !(e.ctrlKey || e.metaKey) || laag.children.length) return;
+  var a = document.activeElement;
+  if(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))) return;
+  var k = e.key.toLowerCase();
+  if(k==='z' && !e.shiftKey){ e.preventDefault(); terug(); }
+  else if(k==='y' || (k==='z' && e.shiftKey)){ e.preventDefault(); opnieuw(); }
+});
+window.addEventListener('beforeunload', function(e){ if(vuil()){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- blokken toevoegen ---------- */
+function kiesBlok(plek){
+  var palet = h('div',{class:'bw-palet'});
+  var v = venster('Welk blok wil je toevoegen?', palet);
+  Object.keys(E.TYPES).forEach(function(t){
+    var T = E.TYPES[t]; if(T.vast) return;
+    var k = h('button',{type:'button'}, h('span',{class:'i', text:T.icoon}), h('span',{class:'n', text:T.naam}), h('span',{class:'u', text:T.uitleg}));
+    k.addEventListener('click', function(){
+      v.sluit();
+      var nb = T.nieuw(); nb.type = t; nb.id = E.uid(); nb.menu = ''; nb.achtergrond = 'wit';
+      wijzig(function(){ model.blokken.splice(Math.max(1, Math.min(plek, model.blokken.length-1)), 0, nb); });
+      var el = document.getElementById(nb.id); if(el) el.scrollIntoView({block:'center'});
+    });
+    palet.appendChild(k);
+  });
+  v.onder.appendChild(knop('Annuleren', null, v.sluit, 'licht'));
+}
+function kiesSeconden(id){
+  var rij = h('div',{class:'bw-keuze'});
+  var v = venster('Hoe lang blijft een foto staan?', rij);
+  [3,4,6,8,10].forEach(function(s){
+    var k = h('button',{type:'button', class:(blokMetId(id).seconden===s ? 'aan' : null), text:s + ' seconden'});
+    k.style.flex = '0 0 auto';
+    k.addEventListener('click', function(){ v.sluit(); wijzig(function(){ blokMetId(id).seconden = s; }); });
+    rij.appendChild(k);
+  });
+  v.onder.appendChild(knop('Annuleren', null, v.sluit, 'licht'));
+}
+
+/* ---------- foto's ---------- */
+function viaImg(file){
+  return new Promise(function(ok, nok){
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){ URL.revokeObjectURL(u); ok(im); };
+    im.onerror = function(){ URL.revokeObjectURL(u); nok(new Error('onleesbaar')); };
+    im.src = u;
+  });
+}
+function verklein(file){
+  var laad = window.createImageBitmap
+    ? window.createImageBitmap(file, {imageOrientation:'from-image'}).catch(function(){ return viaImg(file); })
+    : viaImg(file);
+  return laad.then(function(bm){
+    var w = bm.naturalWidth || bm.width, hg = bm.naturalHeight || bm.height;
+    if(!w || !hg) throw new Error('leeg');
+    var f = Math.min(1, 1600/Math.max(w,hg)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w*f)); c.height = Math.max(1, Math.round(hg*f));
+    var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(bm, 0, 0, c.width, c.height);
+    if(bm.close) bm.close();
+    var u = c.toDataURL('image/jpeg', 0.82);
+    if(u.indexOf('data:image/jpeg;base64,')!==0 || u.length<200) throw new Error('leeg');
+    return u;
+  });
+}
+function kiesBestanden(meer){
+  return new Promise(function(res){
+    var inp = h('input',{type:'file', accept:'image/*', multiple:meer ? true : null}); inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('cancel', function(){ inp.remove(); res([]); });
+    inp.addEventListener('change', function(){
+      var fs = Array.prototype.slice.call(inp.files || []).slice(0, 20); inp.remove();
+      if(!fs.length){ res([]); return; }
+      var sluit = toonBezig(fs.length>1 ? "De foto's worden klaargemaakt…" : 'De foto wordt klaargemaakt…'), uit = [], mis = 0;
+      fs.reduce(function(p,f){ return p.then(function(){ return verklein(f); }).then(function(u){
+          var pad = '/media/foto-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6) + '.jpg';
+          nieuweFotos[pad] = u; uit.push(pad);
+        }).catch(function(){ mis++; }); }, Promise.resolve())
+      .then(function(){ sluit(); if(mis) toast(mis===1 ? 'Eén foto kon niet gelezen worden. Probeer een jpg of png.' : mis + " foto's konden niet gelezen worden. Probeer jpg of png."); res(uit); });
+    });
+    inp.click();
+  });
+}
+function kiesFoto(id, pad){
+  kiesBestanden(false).then(function(p){ if(p.length && blokMetId(id)) wijzig(function(){ E.zet(blokMetId(id), pad, p[0]); }); });
+}
+function fotosErbij(id){
+  kiesBestanden(true).then(function(p){
+    if(!p.length || !blokMetId(id)) return;
+    wijzig(function(){ var b = blokMetId(id); p.forEach(function(x){ b.fotos.push({src:x, onderschrift:''}); }); sliderStand[id] = b.fotos.length - p.length; });
+  });
+}
+
+/* ---------- stijlpaneel ---------- */
+var HOOFD = ['#1f3a5f','#0f766e','#14532d','#7c2d12','#991b1b','#6d28d9','#111827','#0369a1'];
+var ACCENT = ['#f5b50a','#fb923c','#ef4444','#22c55e','#38bdf8','#e879f9','#facc15','#ffffff'];
+function openStijl(){
+  stijlOpen = true; K.stijl.classList.add('aan');
+  if(!document.getElementById('bw-stijl')) document.body.appendChild(h('div',{id:'bw-stijl', class:'bw'}));
+  tekenStijl();
+}
+function sluitStijl(){ stijlOpen = false; if(K.stijl) K.stijl.classList.remove('aan'); var p = document.getElementById('bw-stijl'); if(p) p.remove(); }
+function tekenStijl(){
+  var p = document.getElementById('bw-stijl'); if(!p || !model) return;
+  var actief = document.activeElement;
+  if(actief && p.contains(actief) && actief.tagName==='INPUT' && (actief.type==='text' || actief.type==='color')) return;   // niet hertekenen terwijl je typt of sleept
+  p.textContent = '';
+  var st = model.stijl;
+  function kleuren(titel, sleutel, lijst, standaard){
+    var nu = st[sleutel] || standaard, rij = h('div',{class:'bw-kleuren'});
+    lijst.forEach(function(k){
+      var b = h('button',{type:'button', title:k, class:(nu===k ? 'aan' : null)}); b.style.background = k;
+      b.addEventListener('click', function(){ wijzig(function(){ model.stijl[sleutel] = k; }); });
+      rij.appendChild(b);
+    });
+    var vrij = h('input',{type:'color', title:'Kies zelf een kleur'}); vrij.value = nu;
+    var eerste = true;
+    vrij.addEventListener('input', function(){ if(eerste){ onthoud(); eerste = false; } model.stijl[sleutel] = vrij.value; E.stijl(model.stijl); toestand(); });
+    vrij.addEventListener('change', function(){ eerste = true; klad(); vrij.blur(); tekenStijl(); });
+    rij.appendChild(vrij);
+    voeg(p, h('h3',{text:titel}), rij);
+  }
+  function keuze(titel, sleutel, opties){
+    var rij = h('div',{class:'bw-keuze'});
+    opties.forEach(function(o){
+      var b = h('button',{type:'button', class:(st[sleutel]===o[0] ? 'aan' : null), text:o[1]}); if(o[2]) b.style.fontFamily = o[2];
+      b.addEventListener('click', function(){ wijzig(function(){ model.stijl[sleutel] = o[0]; }); });
+      rij.appendChild(b);
+    });
+    voeg(p, h('h3',{text:titel}), rij);
+  }
+  kleuren('Hoofdkleur', 'hoofdkleur', HOOFD, '#1f3a5f');
+  kleuren('Accentkleur', 'accentkleur', ACCENT, '#f5b50a');
+  p.appendChild(h('small',{text:'Kies gerust: de tekst blijft altijd leesbaar.'}));
+  keuze('Lettertype', 'lettertype', [['modern','Modern','system-ui'],['klassiek','Klassiek','Georgia,serif'],['rond','Rond','"Trebuchet MS",sans-serif']]);
+  keuze('Hoeken', 'hoeken', [['afgerond','Afgerond'],['recht','Recht']]);
+
+  p.appendChild(h('h3',{text:'Mededeling bovenaan'}));
+  var vink = h('input',{type:'checkbox'}); vink.checked = model.melding.aan;
+  vink.addEventListener('change', function(){ wijzig(function(){ model.melding.aan = vink.checked; }); });
+  p.appendChild(voeg(h('label'), vink, 'Gekleurde balk tonen'));
+  var tekst = h('input',{type:'text', maxlength:'120', placeholder:'bv. Gesloten van 21 tot 31 juli'}); tekst.value = model.melding.tekst;
+  var eersteT = true;
+  tekst.addEventListener('input', function(){ if(eersteT){ onthoud(); eersteT = false; } model.melding.tekst = tekst.value; teken(); klad(); });
+  tekst.addEventListener('blur', function(){ eersteT = true; model.melding.tekst = tekst.value.trim(); });
+  p.appendChild(tekst);
+  p.appendChild(h('small',{text:'De balk verschijnt alleen als je ze aanvinkt én er tekst in staat.'}));
+  var dicht = knop('Sluiten', null, sluitStijl, 'licht'); dicht.style.marginTop = '18px'; p.appendChild(dicht);
+}
+
+/* ---------- vroegere versies ---------- */
+function toonVersies(){
+  var doos = h('div'), v = venster('Een vroegere versie terugzetten', doos);
+  v.onder.appendChild(knop('Sluiten', null, v.sluit, 'licht'));
+  doos.appendChild(h('p',{text:'Is er iets misgegaan? Zet hier een oude versie terug. Ze komt eerst in de bouwer; pas als je op “Zet online” klikt, staat ze op de website.'}));
+  var nuKnop = knop('Terug naar wat nu online staat', null, function(){ v.sluit(); wijzig(function(){ model = JSON.parse(online); }); toast('Je ziet weer wat nu online staat.'); }, 'licht');
+  nuKnop.disabled = !vuil(); doos.appendChild(nuKnop);
+  var lijst = h('div',{style:'margin-top:14px'}, h('div',{class:'bw-draai'})); doos.appendChild(lijst);
+  gh('/repos/'+REPO+'/commits?path=content/site.json&sha='+TAK+'&per_page=15').then(function(r){
+    lijst.textContent = '';
+    if(!r.length){ lijst.appendChild(h('p',{text:'Er zijn nog geen vroegere versies.'})); return; }
+    r.forEach(function(c, n){
+      var d = new Date(c.commit.author.date), wanneer = d.toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'}) + ' om ' + d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
+      var rij = h('div',{class:'bw-versie'}, voeg(h('div'), h('strong',{text:wanneer + (n===0 ? ' (nu online)' : '')}), h('small',{text:String(c.commit.message||'').split('\n')[0].slice(0,80)})));
+      var kn = knop('Terugzetten', null, function(){
+        kn.disabled = true;
+        gh('/repos/'+REPO+'/contents/content/site.json?ref='+c.sha, {ruw:true}).then(function(t){
+          var oud = E.normaliseer(JSON.parse(t));
+          v.sluit(); wijzig(function(){ model = oud; });
+          toast('De versie van ' + wanneer + ' staat in de bouwer. Klik op “Zet online” om ze te gebruiken.');
+        }).catch(function(e){ kn.disabled = false; if(!e.afgemeld) toast('Deze versie kon niet geladen worden.'); });
+      }, 'aan');
+      if(n===0) kn.disabled = true;
+      rij.appendChild(kn); lijst.appendChild(rij);
+    });
+  }).catch(function(e){ lijst.textContent = ''; if(!e.afgemeld) lijst.appendChild(h('p',{text:'De versies konden niet geladen worden.'})); else v.sluit(); });
+}
+function toonHulp(){
+  var ul = h('ul',{class:'bw-tips'});
+  ['Klik op een tekst om ze te veranderen. Gewoon typen.',
+   'Met “＋ Blok toevoegen” zet je een nieuw stuk op de pagina.',
+   'Rechtsboven in elk blok staan knoppen: verplaatsen (▲ ▼ of slepen met ⠿), achtergrond (🎨), kopie (⧉) en verwijderen (🗑).',
+   'Met “📷” kies je een foto. Grote foto’s worden vanzelf kleiner gemaakt.',
+   'Bij “🎨 Stijl” bovenaan kies je de kleuren en het lettertype van de hele website.',
+   'Vergist? Klik op ↶. Dat werkt altijd, ook na het verwijderen van een blok.',
+   'Niets staat online tot je op “🚀 Zet online” klikt. Daarna duurt het ongeveer een minuut.',
+   'Het contactformulier zit op slot. Dat kan je niet stukmaken.'].forEach(function(t){ ul.appendChild(h('li',{text:t})); });
+  var v = venster('Hoe werkt de bouwer?', ul);
+  v.onder.appendChild(knop('Begrepen', null, v.sluit, 'aan'));
+}
+
+/* ---------- online zetten ---------- */
+function publiceer(){
+  if(bezig || !vuil()) return;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  bevestig('Zet je de wijzigingen online?', 'Iedereen die naar elsec.be gaat, ziet dan jouw nieuwe versie.', '🚀 Ja, zet online', 'groot').then(function(ja){
+    if(!ja) return;
+    bezig = true; toestand();
+    var sluit = toonBezig('Bezig met online zetten…');
+    var uit = E.normaliseer(JSON.parse(JSON.stringify(model)));
+    var paden = gebruikteFotos(uit), basis = '/repos/'+REPO, kop, boom, items = [];
+    gh(basis+'/git/ref/heads/'+TAK)
+      .then(function(r){ kop = r.object.sha; return gh(basis+'/git/commits/'+kop); })
+      .then(function(c){
+        boom = c.tree.sha;
+        return paden.reduce(function(p, pad){
+          return p.then(function(){ return gh(basis+'/git/blobs', {method:'POST', body:{content:nieuweFotos[pad].split(',')[1], encoding:'base64'}}); })
+                  .then(function(bl){ items.push({path:pad.replace(/^\//,''), mode:'100644', type:'blob', sha:bl.sha}); });
+        }, Promise.resolve());
+      })
+      .then(function(){
+        items.push({path:'content/site.json', mode:'100644', type:'blob', content:JSON.stringify(uit, null, 2) + '\n'});
+        return gh(basis+'/git/trees', {method:'POST', body:{base_tree:boom, tree:items}});
+      })
+      .then(function(t){ return gh(basis+'/git/commits', {method:'POST', body:{message:'Website aangepast via de bouwer', tree:t.sha, parents:[kop]}}); })
+      .then(function(c){ return gh(basis+'/git/refs/heads/'+TAK, {method:'PATCH', body:{sha:c.sha}}); })
+      .then(function(){
+        model = uit; online = JSON.stringify(model); opslag.weg('elsec-klad');
+        sluit(); bezig = false; teken();
+        var link = h('a',{href:SITE, target:'_blank', rel:'noopener', text:'elsec.be openen'}); link.style.color = '#2563eb'; link.style.fontWeight = '700';
+        var v = venster('🎉 Gelukt!', voeg(h('div'), h('p',{text:'Je wijzigingen zijn doorgestuurd. Binnen ongeveer een minuut staan ze op de website. Zie je ze nog niet? Druk dan op Ctrl + F5.'}), link));
+        v.onder.appendChild(knop('Oké', null, v.sluit, 'aan'));
+      })
+      .catch(function(e){
+        sluit(); bezig = false; toestand();
+        if(e.afgemeld) return;
+        var v = venster('Dat lukte niet', 'Je wijzigingen staan nog niet online, maar ze zijn niet weg. Kijk of je internet werkt en probeer het zo nog eens. (' + (e.message || 'onbekende fout') + ')');
+        v.onder.appendChild(knop('Oké', null, v.sluit, 'aan'));
+      });
+  });
+}
+
+/* ---------- begin ---------- */
+window.__bouwer = { model:function(){ return model; }, vuil:vuil };
+token = (window.ELSEC_TEST && window.ELSEC_TEST.token) || opslag.get('elsec-token');
+if(token) start(); else toonWelkom();
+})();
+</script>
 </body>
 </html>
